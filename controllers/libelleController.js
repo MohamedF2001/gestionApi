@@ -112,6 +112,9 @@
 // ========================================
 // 📁 controllers/libelleController.js
 // ========================================
+
+
+
 const Libelle = require('../models/libelleModel');
 
 /**
@@ -138,7 +141,7 @@ const genererNumeroUnique = async () => {
  * @route   POST /api/libelles
  * @access  Public
  */
-const creerLibelle = async (req, res) => {
+/* const creerLibelle = async (req, res) => {
   try {
     const { libelle } = req.body;
 
@@ -199,8 +202,56 @@ const creerLibelle = async (req, res) => {
       error: error.message,
     });
   }
-};
+}; */
 
+/**
+ * @desc    Créer un nouveau libellé
+ * @route   POST /api/libelles
+ * @access  Public
+ */
+const creerLibelle = async (req, res) => {
+  try {
+    const { libelle } = req.body;
+
+    // Validation
+    if (!libelle || libelle.trim() === '') {
+      return res.status(400).json({
+        success: false,
+        message: 'Le libellé est obligatoire',
+      });
+    }
+
+    // Vérifier si le libellé existe déjà
+    const libelleExistant = await Libelle.findOne({ libelle: libelle.trim() });
+    if (libelleExistant) {
+      return res.status(409).json({
+        success: false,
+        message: 'Ce libellé existe déjà',
+      });
+    }
+
+    // Créer le libellé (le numeroUnique sera généré automatiquement par le hook)
+    const nouveauLibelle = await Libelle.create({
+      libelle: libelle.trim(),
+    });
+
+    res.status(201).json({
+      success: true,
+      message: 'Libellé enregistré avec succès.',
+      data: nouveauLibelle,
+    });
+
+    console.log('✅ Libellé créé:', nouveauLibelle);
+
+  } catch (error) {
+    console.error('❌ Erreur:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Erreur serveur lors de la création du libellé',
+      error: error.message,
+    });
+  }
+};
 
 
 /**
